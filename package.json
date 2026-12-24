@@ -1,0 +1,22 @@
+{
+  "name": "@local/dsh-christmas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Christmas snow, tree and santa hat on the DeepSeek whale in the DSH Web GUI",
+  "exports": { ".": "./index.js", "./client": "./client.js", "./package.json": "./package.json" },
+  "files": ["index.js", "client.js", "cordis.patch.yml", "icon.svg", "locale/*.json"],
+  "icon": "./icon.svg",
+  "meta": {
+    "title": "圣诞装饰 🎄",
+    "description": "在 DSH 网页里下雪、挂彩灯，并给右下角的小鲸鱼戴上圣诞帽。"
+  },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-runtime"]
+    }
+  }
+}
