@@ -185,13 +185,12 @@ for sp in subpaths:
     a = sum(pp[k][0]*pp[(k+1) % len(pp)][1] - pp[(k+1) % len(pp)][0]*pp[k][1] for k in range(len(pp))) / 2
     areas.append(a)
 base_sign = 1 if max(areas, key=abs) > 0 else -1
-# Keep only the three large subpaths: the tiny fourth shape is an eye sliver,
-# and leaving it out avoids the "two eyes" artifact.
-for sp, a in zip(subpaths, areas):
-    if abs(a) / (sc * sc) < 5:
-        continue
-    pp = [to_xy(p) for p in sp]
-    md.polygon(pp, fill=255 if a * base_sign > 0 else 0)
+# Official DeepSeek whale mark = body outline (sub0) with the belly
+# cutout (sub1) as a hole. The two tiny inner subpaths are the small
+# eye detail that always read as a second eye in the poster, so they are
+# not drawn; the whale reads cleanly with just the belly shape.
+md.polygon([to_xy(p) for p in subpaths[0]], fill=255)
+md.polygon([to_xy(p) for p in subpaths[1]], fill=0)
 mask = mask_img
 filled = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 grad = np.zeros((H, W, 4), dtype=np.uint8)
