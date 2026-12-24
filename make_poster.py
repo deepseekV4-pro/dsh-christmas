@@ -185,7 +185,11 @@ for sp in subpaths:
     a = sum(pp[k][0]*pp[(k+1) % len(pp)][1] - pp[(k+1) % len(pp)][0]*pp[k][1] for k in range(len(pp))) / 2
     areas.append(a)
 base_sign = 1 if max(areas, key=abs) > 0 else -1
+# Keep only the three large subpaths: the tiny fourth shape is an eye sliver,
+# and leaving it out avoids the "two eyes" artifact.
 for sp, a in zip(subpaths, areas):
+    if abs(a) / (sc * sc) < 5:
+        continue
     pp = [to_xy(p) for p in sp]
     md.polygon(pp, fill=255 if a * base_sign > 0 else 0)
 mask = mask_img
@@ -202,14 +206,6 @@ glow = glow.filter(ImageFilter.GaussianBlur(28))
 img = Image.alpha_composite(img, glow)
 img = Image.alpha_composite(img, filled)
 
-# 眼睛（深色小圆点）
-eye_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-ed = ImageDraw.Draw(eye_layer)
-ex = ax + (24.0 - min(xs)) * sc
-ey = ay + (23.0 - min(ys)) * sc
-ed.ellipse([ex - 16, ey - 16, ex + 16, ey + 16], fill=(20, 26, 60, 255))
-ed.ellipse([ex - 6, ey - 11, ex + 2, ey - 3], fill=(255, 255, 255, 255))
-img = Image.alpha_composite(img, eye_layer)
 
 # 圣诞帽（盖在鲸鱼头顶）
 hat = Image.new("RGBA", (W, H), (0, 0, 0, 0))
