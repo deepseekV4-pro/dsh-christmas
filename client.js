@@ -13,9 +13,9 @@ window.__ModuleLoader__.load({
 @keyframes dsh-xmas-twinkle{0%{opacity:.25;box-shadow:none}100%{opacity:1;box-shadow:0 0 10px 3px currentColor}}
 .dsh-xmas-card{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:3001;pointer-events:auto;padding:10px 16px;border-radius:14px;background:linear-gradient(135deg,#b71c1c,#e53935);color:#fff;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 8px 24px rgba(183,28,28,.4);border:1px solid rgba(255,255,255,.35);animation:dsh-xmas-pop .45s cubic-bezier(.2,1.4,.4,1);}
 @keyframes dsh-xmas-pop{0%{opacity:0;transform:translate(-50%,14px) scale(.85)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
-.dsh-xmas-santa{position:fixed;right:18px;bottom:18px;z-index:3002;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:linear-gradient(135deg,#e53935,#b71c1c);color:#fff;font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer;pointer-events:auto;box-shadow:0 6px 16px rgba(183,28,28,.45);transition:transform .15s ease;}
+.dsh-xmas-santa{position:fixed;right:14px;top:44px;z-index:3002;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:linear-gradient(135deg,#e53935,#b71c1c);color:#fff;font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer;pointer-events:auto;box-shadow:0 6px 16px rgba(183,28,28,.45);transition:transform .15s ease;}
 .dsh-xmas-santa:hover{transform:scale(1.1) rotate(-6deg);}
-.dsh-xmas-hat{position:fixed;right:62px;bottom:112px;z-index:3003;width:74px;height:62px;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35));animation:dsh-xmas-sway 2.8s ease-in-out infinite;transform-origin:70% 90%;}
+.dsh-xmas-hat{position:fixed;z-index:3003;width:74px;height:62px;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35));animation:dsh-xmas-sway 2.8s ease-in-out infinite;transform-origin:70% 90%;}
 @keyframes dsh-xmas-sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(5deg)}}
 @media (prefers-reduced-motion: reduce){.dsh-xmas-flake,.dsh-xmas-hat{animation:none;}.dsh-xmas-flake{display:none;}}
 `;
@@ -91,7 +91,33 @@ window.__ModuleLoader__.load({
     }
 
     function SantaHat() {
-      return h('svg', { className: 'dsh-xmas-hat', viewBox: '0 0 80 66', 'aria-hidden': true },
+      const ref = React.useRef(null);
+      React.useEffect(() => {
+        let raf = 0;
+        function place() {
+          const el = ref.current;
+          if (!el) return;
+          const root = document.querySelector('.dsh-pet-root') || document.querySelector('.dsh-pet-mini');
+          if (root) {
+            const r = root.getBoundingClientRect();
+            const w = el.offsetWidth || 74, hgt = el.offsetHeight || 62;
+            if (r.width > 0 && r.height > 0) {
+              // sit on top-left third of the whale, tilted
+              el.style.left = Math.max(4, Math.min(window.innerWidth - w - 4, r.left + r.width * 0.22 - w * 0.35)) + 'px';
+              el.style.top = (r.top - hgt * 0.62) + 'px';
+              el.style.display = '';
+            } else {
+              el.style.display = 'none';
+            }
+          } else {
+            el.style.display = 'none';
+          }
+          raf = requestAnimationFrame(place);
+        }
+        place();
+        return () => cancelAnimationFrame(raf);
+      }, []);
+      return h('svg', { ref, className: 'dsh-xmas-hat', viewBox: '0 0 80 66', 'aria-hidden': true },
         h('path', { d: 'M8 58 C12 30 36 6 70 8 C60 18 56 30 56 46 L52 58 Z', fill: '#d32f2f' }),
         h('path', { d: 'M50 46 C56 36 62 24 70 8 C60 18 56 30 56 46 Z', fill: '#b71c1c' }),
         h('rect', { x: 4, y: 50, width: 60, height: 12, rx: 6, fill: '#ffffff' }),
@@ -113,7 +139,7 @@ window.__ModuleLoader__.load({
       return h(React.Fragment, null,
         snow ? h(Snow, null) : null,
         snow ? h(Lights, null) : null,
-        snow ? h(SantaHat, null) : null,
+        snow ? h('div', { className: 'dsh-xmas-hat-host' }, h(SantaHat, null)) : null,
         wish ? h('div', { className: 'dsh-xmas-card', role: 'status' }, wish) : null,
         h('button', {
           type: 'button',
