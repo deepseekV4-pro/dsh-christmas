@@ -185,12 +185,20 @@ for sp in subpaths:
     a = sum(pp[k][0]*pp[(k+1) % len(pp)][1] - pp[(k+1) % len(pp)][0]*pp[k][1] for k in range(len(pp))) / 2
     areas.append(a)
 base_sign = 1 if max(areas, key=abs) > 0 else -1
-# Official DeepSeek whale mark = body outline (sub0) with the belly
-# cutout (sub1) as a hole. The two tiny inner subpaths are the small
-# eye detail that always read as a second eye in the poster, so they are
-# not drawn; the whale reads cleanly with just the belly shape.
+# Draw the body outline, then cut the belly hole, then paint the two eye
+# subpaths (curve + dot) as SOLID body color on top — the mask is binary,
+# so later white polygons simply overwrite the hole, giving one clean
+# eye detail instead of a dark cutout that read as a second eye.
+# Body + belly hole + BOTH eye shapes filled solid (dot and curve).
+# Earlier "hole" variants cut the belly out of the body; the eye then read
+# as one dark eye. Here the eye shapes are filled with body color, so the
+# whale shows one clean eye shape (curve) plus dot, on top of the hole.
+# Whale mark as in the official logo: body outline + belly cutout + curved
+# eye cutout (sub3). Sub2 (the eye dot) is NOT drawn — drawing it as a
+# cutout gave a dot + curve that read as two eyes; filled it disappeared.
 md.polygon([to_xy(p) for p in subpaths[0]], fill=255)
 md.polygon([to_xy(p) for p in subpaths[1]], fill=0)
+md.polygon([to_xy(p) for p in subpaths[3]], fill=0)
 mask = mask_img
 filled = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 grad = np.zeros((H, W, 4), dtype=np.uint8)
